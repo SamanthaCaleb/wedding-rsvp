@@ -17,9 +17,7 @@
   --border: #C8D0B8;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -54,9 +52,7 @@ h1 {
   margin-top: 8px;
 }
 
-.subtitle {
-  margin-top: 20px;
-}
+.subtitle { margin-top: 20px; }
 
 h2 {
   font-size: 27px;
@@ -115,9 +111,7 @@ button {
   margin-top: 10px;
 }
 
-button:hover {
-  background: var(--sage);
-}
+button:hover { background: var(--sage); }
 
 button:disabled {
   opacity: 0.55;
@@ -141,9 +135,7 @@ button:disabled {
   margin-top: 12px;
 }
 
-.guest-card:first-of-type {
-  border-top: none;
-}
+.guest-card:first-of-type { border-top: none; }
 
 .radio-row {
   display: flex;
@@ -187,21 +179,11 @@ button:disabled {
   background: rgba(97,118,95,0.07);
 }
 
-.error {
-  color: #9B3838;
-}
+.error { color: #9B3838; }
+.success { color: var(--sage); }
+.hidden { display: none !important; }
 
-.success {
-  color: var(--sage);
-}
-
-.hidden {
-  display: none !important;
-}
-
-.event-card {
-  margin: 25px 0;
-}
+.event-card { margin: 25px 0; }
 
 .event-description {
   font-size: 16px;
@@ -216,17 +198,9 @@ footer {
 }
 
 @media (max-width: 500px) {
-  body {
-    padding: 20px 12px;
-  }
-
-  .card {
-    padding: 18px;
-  }
-
-  button {
-    width: 100%;
-  }
+  body { padding: 20px 12px; }
+  .card { padding: 18px; }
+  button { width: 100%; }
 }
 </style>
 </head>
@@ -246,7 +220,8 @@ footer {
 
   <form id="search-form">
     <label for="full-name">Your Full Name</label>
-    <input id="full-name" type="text" autocomplete="name"
+    <input id="full-name" type="text"
+      autocomplete="name"
       placeholder="First and last name"
       maxlength="120" required>
     <button id="search-button" type="submit">Find My Invitation</button>
@@ -281,14 +256,9 @@ const SUPABASE_URL = "https://bzsojpfqkwkcjfamqwoy.supabase.co";
 const SUPABASE_KEY =
   "sb_publishable_ViVQ8flTXxhTb90I6AyEeA_mLND5R0D";
 
-const SEARCH_URL =
-  SUPABASE_URL + "/functions/v1/guest-search";
-
-const HOUSEHOLD_URL =
-  SUPABASE_URL + "/functions/v1/get-household-rsvp";
-
-const SUBMIT_URL =
-  SUPABASE_URL + "/functions/v1/submit-rsvp";
+const SEARCH_URL = SUPABASE_URL + "/functions/v1/guest-search";
+const HOUSEHOLD_URL = SUPABASE_URL + "/functions/v1/get-household-rsvp";
+const SUBMIT_URL = SUPABASE_URL + "/functions/v1/submit-rsvp";
 
 
 /* APPLICATION STATE */
@@ -337,7 +307,7 @@ async function apiRequest(url, body) {
 /* SEARCH FOR HOUSEHOLD */
 
 document.getElementById("search-form")
-  .addEventListener("submit", async function(event) {
+.addEventListener("submit", async function(event) {
 
   event.preventDefault();
 
@@ -349,6 +319,7 @@ document.getElementById("search-form")
   if (nameParts.length < 2) {
     document.getElementById("search-message").textContent =
       "Please enter both your first and last name.";
+
     document.getElementById("search-message").className = "message error";
     return;
   }
@@ -392,17 +363,17 @@ document.getElementById("search-form")
     message.className = "message";
 
     data.matches.forEach(match => {
-      const button = document.createElement("button");
+      const resultButton = document.createElement("button");
 
-      button.type = "button";
-      button.className = "result-button";
-      button.textContent = match.partyName;
+      resultButton.type = "button";
+      resultButton.className = "result-button";
+      resultButton.textContent = match.partyName;
 
-      button.addEventListener("click", async () => {
+      resultButton.addEventListener("click", async () => {
         await selectHousehold(match.invitationGroupId);
       });
 
-      results.appendChild(button);
+      results.appendChild(resultButton);
     });
 
   } catch (error) {
@@ -487,8 +458,10 @@ function renderEvents() {
     const eventCard = document.createElement("div");
     eventCard.className = "card event-card";
 
+    const isReception =
+      event.event_name.toLowerCase() === "reception";
 
-let guestHTML = "";
+    let guestHTML = "";
 
     currentGuests.forEach(guest => {
 
@@ -498,12 +471,9 @@ let guestHTML = "";
       );
 
       const attendance = existing?.attendance || "";
-
       const dietary = existing?.dietary_restrictions || "";
       const allergies = existing?.allergies || "";
       const notes = existing?.additional_notes || "";
-
-      const isReception = event.event_name.toLowerCase() === "reception";
 
       guestHTML += `
         <div class="guest-card">
@@ -560,75 +530,26 @@ let guestHTML = "";
       `;
     });
 
-
-      const attendance = existing?.attendance || "";
-
-      const dietary = existing?.dietary_restrictions || "";
-      const allergies = existing?.allergies || "";
-      const notes = existing?.additional_notes || "";
-
-      guestHTML += `
-        <div class="guest-card">
-          <h3>${escapeHTML(guest.display_name || (guest.first_name + " " + guest.last_name))}</h3>
-
-          <label>Will you be attending?</label>
-
-          <div class="radio-row">
-            <label>
-              <input type="radio"
-                name="attendance-${event.id}-${guest.id}"
-                value="accepted"
-                ${attendance === "accepted" ? "checked" : ""}
-                required>
-              Accept
-            </label>
-
-            <label>
-              <input type="radio"
-                name="attendance-${event.id}-${guest.id}"
-                value="declined"
-                ${attendance === "declined" ? "checked" : ""}
-                required>
-              Decline
-            </label>
-          </div>
-
-          <label for="diet-${event.id}-${guest.id}">
-            Dietary Restrictions
-          </label>
-
-          <textarea
-            id="diet-${event.id}-${guest.id}"
-            placeholder="Vegetarian, gluten-free, etc.">${escapeHTML(dietary)}</textarea>
-
-          <label for="allergy-${event.id}-${guest.id}">
-            Allergies
-          </label>
-
-          <textarea
-            id="allergy-${event.id}-${guest.id}"
-            placeholder="Please list any food allergies.">${escapeHTML(allergies)}</textarea>
-
-          <label for="notes-${event.id}-${guest.id}">
-            Additional Notes (Optional)
-          </label>
-
-          <textarea
-            id="notes-${event.id}-${guest.id}"
-            placeholder="Anything else we should know?">${escapeHTML(notes)}</textarea>
-        </div>
-      `;
-    });
-
     eventCard.innerHTML = `
       <h2>${escapeHTML(event.event_name)}</h2>
+
       <p class="event-description">
         Please respond for each household member.
       </p>
 
+      ${isReception ? `
+        <p class="event-description">
+          Please also provide any dietary restrictions or allergies for each person attending the reception.
+        </p>
+      ` : ""}
+
       <form class="event-form" data-event-id="${escapeHTML(event.id)}">
         ${guestHTML}
-        <button type="submit">Submit ${escapeHTML(event.event_name)} RSVP</button>
+
+        <button type="submit">
+          Submit ${escapeHTML(event.event_name)} RSVP
+        </button>
+
         <div class="event-message" aria-live="polite"></div>
       </form>
     `;
@@ -652,6 +573,11 @@ async function submitEvent(event) {
   const button = form.querySelector("button");
   const message = form.querySelector(".event-message");
 
+  const eventDetails = currentEvents.find(item => item.id === eventId);
+
+  const isReception =
+    eventDetails?.event_name.toLowerCase() === "reception";
+
   const responses = [];
 
   for (const guest of currentGuests) {
@@ -668,18 +594,33 @@ async function submitEvent(event) {
       return;
     }
 
+    const dietaryField = form.querySelector(
+      `#diet-${eventId}-${guest.id}`
+    );
+
+    const allergyField = form.querySelector(
+      `#allergy-${eventId}-${guest.id}`
+    );
+
+    const notesField = form.querySelector(
+      `#notes-${eventId}-${guest.id}`
+    );
+
     responses.push({
       guest_id: guest.id,
       attendance: selected.value,
 
-      dietary_restrictions:
-        form.querySelector(`#diet-${eventId}-${guest.id}`).value.trim(),
+      dietary_restrictions: isReception
+        ? (dietaryField?.value.trim() || "")
+        : "",
 
-      allergies:
-        form.querySelector(`#allergy-${eventId}-${guest.id}`).value.trim(),
+      allergies: isReception
+        ? (allergyField?.value.trim() || "")
+        : "",
 
-      additional_notes:
-        form.querySelector(`#notes-${eventId}-${guest.id}`).value.trim()
+      additional_notes: isReception
+        ? (notesField?.value.trim() || "")
+        : ""
     });
   }
 
@@ -699,7 +640,6 @@ async function submitEvent(event) {
       throw new Error("Your responses could not be saved.");
     }
 
-    // Refresh saved answers so future edits use the latest data.
     const refreshed = await apiRequest(HOUSEHOLD_URL, {
       invitationGroupId: currentHousehold.id
     });
@@ -708,7 +648,7 @@ async function submitEvent(event) {
 
     message.textContent =
       "Thank you! Your " +
-      currentEvents.find(item => item.id === eventId).event_name +
+      eventDetails.event_name +
       " RSVP has been saved. You can return later to make changes.";
 
     message.className = "event-message message success";
@@ -729,23 +669,22 @@ async function submitEvent(event) {
 /* SEARCH FOR ANOTHER HOUSEHOLD */
 
 document.getElementById("change-household")
-  .addEventListener("click", function() {
+.addEventListener("click", function() {
 
-    currentHousehold = null;
-    currentGuests = [];
-    currentEvents = [];
-    currentResponses = [];
+  currentHousehold = null;
+  currentGuests = [];
+  currentEvents = [];
+  currentResponses = [];
 
-    document.getElementById("rsvp-section").classList.add("hidden");
-    document.getElementById("search-section").classList.remove("hidden");
+  document.getElementById("rsvp-section").classList.add("hidden");
+  document.getElementById("search-section").classList.remove("hidden");
 
-    document.getElementById("search-message").textContent = "";
-    document.getElementById("search-results").innerHTML = "";
+  document.getElementById("search-message").textContent = "";
+  document.getElementById("search-results").innerHTML = "";
+  document.getElementById("full-name").value = "";
 
-    document.getElementById("full-name").value = "";
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
 
 </script>
 </body>
