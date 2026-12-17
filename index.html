@@ -245,14 +245,10 @@ footer {
   <p>Please enter your first and last name to find your household invitation.</p>
 
   <form id="search-form">
-    <label for="first-name">First Name</label>
-    <input id="first-name" type="text" autocomplete="given-name"
-      maxlength="60" required>
-
-    <label for="last-name">Last Name</label>
-    <input id="last-name" type="text" autocomplete="family-name"
-      maxlength="60" required>
-
+    <label for="full-name">Your Full Name</label>
+    <input id="full-name" type="text" autocomplete="name"
+      placeholder="First and last name"
+      maxlength="120" required>
     <button id="search-button" type="submit">Find My Invitation</button>
   </form>
 
@@ -345,11 +341,20 @@ document.getElementById("search-form")
 
   event.preventDefault();
 
-  const firstName =
-    document.getElementById("first-name").value.trim();
+  const fullName =
+    document.getElementById("full-name").value.trim();
 
-  const lastName =
-    document.getElementById("last-name").value.trim();
+  const nameParts = fullName.split(/\s+/);
+
+  if (nameParts.length < 2) {
+    document.getElementById("search-message").textContent =
+      "Please enter both your first and last name.";
+    document.getElementById("search-message").className = "message error";
+    return;
+  }
+
+  const firstName = nameParts[0];
+  const lastName = nameParts.slice(1).join(" ");
 
   const button = document.getElementById("search-button");
   const message = document.getElementById("search-message");
@@ -672,8 +677,7 @@ document.getElementById("change-household")
     document.getElementById("search-message").textContent = "";
     document.getElementById("search-results").innerHTML = "";
 
-    document.getElementById("first-name").value = "";
-    document.getElementById("last-name").value = "";
+    document.getElementById("full-name").value = "";
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
