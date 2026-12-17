@@ -487,7 +487,8 @@ function renderEvents() {
     const eventCard = document.createElement("div");
     eventCard.className = "card event-card";
 
-    let guestHTML = "";
+
+let guestHTML = "";
 
     currentGuests.forEach(guest => {
 
@@ -495,6 +496,70 @@ function renderEvents() {
         response.guest_id === guest.id &&
         response.event_id === event.id
       );
+
+      const attendance = existing?.attendance || "";
+
+      const dietary = existing?.dietary_restrictions || "";
+      const allergies = existing?.allergies || "";
+      const notes = existing?.additional_notes || "";
+
+      const isReception = event.event_name.toLowerCase() === "reception";
+
+      guestHTML += `
+        <div class="guest-card">
+          <h3>${escapeHTML(guest.display_name || (guest.first_name + " " + guest.last_name))}</h3>
+
+          <label>Will you be attending?</label>
+
+          <div class="radio-row">
+            <label>
+              <input type="radio"
+                name="attendance-${event.id}-${guest.id}"
+                value="accepted"
+                ${attendance === "accepted" ? "checked" : ""}
+                required>
+              Accept
+            </label>
+
+            <label>
+              <input type="radio"
+                name="attendance-${event.id}-${guest.id}"
+                value="declined"
+                ${attendance === "declined" ? "checked" : ""}
+                required>
+              Decline
+            </label>
+          </div>
+
+          ${isReception ? `
+            <label for="diet-${event.id}-${guest.id}">
+              Dietary Restrictions
+            </label>
+
+            <textarea
+              id="diet-${event.id}-${guest.id}"
+              placeholder="Vegetarian, gluten-free, etc.">${escapeHTML(dietary)}</textarea>
+
+            <label for="allergy-${event.id}-${guest.id}">
+              Allergies
+            </label>
+
+            <textarea
+              id="allergy-${event.id}-${guest.id}"
+              placeholder="Please list any food allergies.">${escapeHTML(allergies)}</textarea>
+
+            <label for="notes-${event.id}-${guest.id}">
+              Additional Notes (Optional)
+            </label>
+
+            <textarea
+              id="notes-${event.id}-${guest.id}"
+              placeholder="Anything else we should know?">${escapeHTML(notes)}</textarea>
+          ` : ""}
+        </div>
+      `;
+    });
+
 
       const attendance = existing?.attendance || "";
 
