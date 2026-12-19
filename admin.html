@@ -169,7 +169,10 @@ th { color: var(--green); font-weight: normal; }
 const SUPABASE_URL = "https://bzsojpfqkwkcjfamqwoy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ViQ8flTXxhTb90I6AyEeA_mLND5R0D";
 
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 let dashboardData = null;
 
@@ -177,21 +180,27 @@ const $ = (id) => document.getElementById(id);
 
 function firstValue(obj, keys, fallback = "") {
   for (const key of keys) {
-    if (obj && obj[key] !== undefined && obj[key] !== null) return obj[key];
+    if (obj && obj[key] !== undefined && obj[key] !== null) {
+      return obj[key];
+    }
   }
   return fallback;
 }
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#39;"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   })[char]);
 }
 
 function guestName(guest) {
   const display = firstValue(guest, ["display_name"]);
   if (display) return display;
+
   return [
     firstValue(guest, ["first_name"]),
     firstValue(guest, ["last_name"])
@@ -199,11 +208,17 @@ function guestName(guest) {
 }
 
 function eventName(event) {
-  return firstValue(event, ["name", "event_name", "title", "display_name"], "Event");
+  return firstValue(
+    event,
+    ["name", "event_name", "title", "display_name"],
+    "Event"
+  );
 }
 
 function attendance(response) {
-  return String(firstValue(response, ["attendance"], "No response")).toLowerCase();
+  return String(
+    firstValue(response, ["attendance"], "No response")
+  ).toLowerCase();
 }
 
 async function loadDashboard() {
@@ -211,21 +226,29 @@ async function loadDashboard() {
   $("dashboard").style.display = "block";
   $("dashboardMessage").textContent = "Loading your RSVP information...";
 
-  const { data: sessionData } = await supabase.auth.getSession();
-  const token = sessionData.session?.access_token;
+  const { data: sessionData, error: sessionError } =
+    await supabaseClient.auth.getSession();
 
-  if (!token) {
+  if (sessionError || !sessionData.session) {
     showLogin("Please sign in to continue.");
     return;
   }
 
-  const result = await supabase.functions.invoke("admin-data", {
-    headers: { Authorization: `Bearer ${token}` }
+  const token = sessionData.session.access_token;
+
+  const result = await supabaseClient.functions.invoke("admin-data", {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
   });
 
   if (result.error || !result.data?.success) {
     $("dashboard").style.display = "none";
-    showLogin(result.data?.error || result.error?.message || "Unable to load dashboard.");
+    showLogin(
+      result.data?.error ||
+      result.error?.message ||
+      "Unable to load dashboard."
+    );
     return;
   }
 
@@ -241,16 +264,17 @@ function renderDashboard() {
 }
 
 function renderEventCards() {
-  const { events = [], event_invitations = [], invitation_groups = [],
-    guests = [], rsvp_responses = [] } = dashboardData;
-
-  const groupById = Object.fromEntries(invitation_groups.map(g => [g.id, g]));
-  const guestById = Object.fromEntries(guests.map(g => [g.id, g]));
+  const {
+    events = [],
+    event_invitations = [],
+    invitation_groups = [],
+    guests = [],
+    rsvp_responses = []
+  } = dashboardData;
 
   $("eventCards").innerHTML = events.map(event => {
-    const eventId = event.id;
     const invitedGroups = event_invitations
-      .filter(i => i.event_id === eventId)
+      .filter(i => i.event_id === event.id)
       .map(i => i.invitation_group_id);
 
     const invitedGuests = guests.filter(g =>
@@ -258,13 +282,23 @@ function renderEventCards() {
     );
 
     const guestIds = new Set(invitedGuests.map(g => g.id));
+
     const responses = rsvp_responses.filter(r =>
-      r.event_id === eventId && guestIds.has(r.guest_id)
+      r.event_id === event.id && guestIds.has(r.guest_id)
     );
 
-    const accepted = responses.filter(r => attendance(r) === "accepted").length;
-    const declined = responses.filter(r => attendance(r) === "declined").length;
-    const notResponded = Math.max(0, invitedGuests.length - responses.length);
+    const accepted = responses.filter(r =>
+      attendance(r) === "accepted"
+    ).length;
+
+    const declined = responses.filter(r =>
+      attendance(r) === "declined"
+    ).length;
+
+    const notResponded = Math.max(
+      0,
+      invitedGuests.length - responses.length
+    );
 
     return `
       <article class="event-card">
@@ -274,16 +308,27 @@ function renderEventCards() {
         <div class="stat"><span>Declined</span><strong>${declined}</strong></div>
         <div class="stat"><span>Not responded</span><strong>${notResponded}</strong></div>
         <div class="stat"><span>Expected attendance</span><strong>${accepted}</strong></div>
-      </article>`;
+      </article>
+    `;
   }).join("") || "<p>No events found.</p>";
 }
 
 function renderResponses() {
-  const { events = [], event_invitations = [], invitation_groups = [],
-    guests = [], rsvp_responses = [] } = dashboardData;
+  const {
+    events = [],
+    event_invitations = [],
+    invitation_groups = [],
+    guests = [],
+    rsvp_responses = []
+  } = dashboardData;
 
-  const eventById = Object.fromEntries(events.map(e => [e.id, e]));
-  const groupById = Object.fromEntries(invitation_groups.map(g => [g.id, g]));
+  const eventById = Object.fromEntries(
+    events.map(e => [e.id, e])
+  );
+
+  const groupById = Object.fromEntries(
+    invitation_groups.map(g => [g.id, g])
+  );
 
   const rows = [];
 
@@ -307,7 +352,9 @@ function renderResponses() {
         household,
         guest: guestName(guest),
         event: eventName(event),
-        response: response ? attendance(response) : "Not responded",
+        response: response
+          ? attendance(response)
+          : "Not responded",
         submitted: response?.submitted_at || ""
       });
     }
@@ -319,55 +366,91 @@ function renderResponses() {
 
 function filterResponses() {
   const query = $("search").value.trim().toLowerCase();
+
   const rows = (window.allResponseRows || []).filter(row =>
-    [row.household, row.guest, row.event, row.response]
-      .some(value => String(value).toLowerCase().includes(query))
+    [
+      row.household,
+      row.guest,
+      row.event,
+      row.response
+    ].some(value =>
+      String(value).toLowerCase().includes(query)
+    )
   );
 
-  $("responseRows").innerHTML = rows.length ? rows.map(row => `
-    <tr>
-      <td>${escapeHtml(row.household)}</td>
-      <td>${escapeHtml(row.guest)}</td>
-      <td>${escapeHtml(row.event)}</td>
-      <td class="status">${escapeHtml(row.response)}</td>
-      <td>${row.submitted ? escapeHtml(new Date(row.submitted).toLocaleString()) : "—"}</td>
-    </tr>
-  `).join("") : '<tr><td colspan="5">No matching responses found.</td></tr>';
+  $("responseRows").innerHTML = rows.length
+    ? rows.map(row => `
+      <tr>
+        <td>${escapeHtml(row.household)}</td>
+        <td>${escapeHtml(row.guest)}</td>
+        <td>${escapeHtml(row.event)}</td>
+        <td class="status">${escapeHtml(row.response)}</td>
+        <td>${row.submitted
+          ? escapeHtml(new Date(row.submitted).toLocaleString())
+          : "—"}
+        </td>
+      </tr>
+    `).join("")
+    : '<tr><td colspan="5">No matching responses found.</td></tr>';
 }
 
 function renderDietary() {
-  const { events = [], guests = [], invitation_groups = [],
-    rsvp_responses = [] } = dashboardData;
+  const {
+    events = [],
+    guests = [],
+    invitation_groups = [],
+    rsvp_responses = []
+  } = dashboardData;
 
   const reception = events.find(e =>
     eventName(e).toLowerCase().includes("reception")
   );
 
   if (!reception) {
-    $("dietaryList").innerHTML = "<p>No reception event found.</p>";
+    $("dietaryList").innerHTML =
+      "<p>No reception event found.</p>";
     return;
   }
 
-  const guestById = Object.fromEntries(guests.map(g => [g.id, g]));
-  const groupById = Object.fromEntries(invitation_groups.map(g => [g.id, g]));
+  const guestById = Object.fromEntries(
+    guests.map(g => [g.id, g])
+  );
+
+  const groupById = Object.fromEntries(
+    invitation_groups.map(g => [g.id, g])
+  );
 
   const items = rsvp_responses.filter(r =>
     r.event_id === reception.id &&
     (r.dietary_restrictions || r.allergies || r.additional_notes)
   );
 
-  $("dietaryList").innerHTML = items.length ? items.map(r => {
-    const guest = guestById[r.guest_id];
-    const group = guest ? groupById[guest.invitation_group_id] : null;
-    return `
-      <div class="dietary-item">
-        <strong>${escapeHtml(guest ? guestName(guest) : "Unknown guest")}</strong>
-        <div class="muted">${escapeHtml(group?.party_name || "")}</div>
-        ${r.dietary_restrictions ? `<p><strong>Dietary restrictions:</strong> ${escapeHtml(r.dietary_restrictions)}</p>` : ""}
-        ${r.allergies ? `<p><strong>Allergies:</strong> ${escapeHtml(r.allergies)}</p>` : ""}
-        ${r.additional_notes ? `<p><strong>Additional notes:</strong> ${escapeHtml(r.additional_notes)}</p>` : ""}
-      </div>`;
-  }).join("") : "<p>No dietary information has been submitted yet.</p>";
+  $("dietaryList").innerHTML = items.length
+    ? items.map(r => {
+      const guest = guestById[r.guest_id];
+      const group = guest
+        ? groupById[guest.invitation_group_id]
+        : null;
+
+      return `
+        <div class="dietary-item">
+          <strong>${escapeHtml(
+            guest ? guestName(guest) : "Unknown guest"
+          )}</strong>
+          <div class="muted">${escapeHtml(group?.party_name || "")}</div>
+          ${r.dietary_restrictions
+            ? `<p><strong>Dietary restrictions:</strong> ${escapeHtml(r.dietary_restrictions)}</p>`
+            : ""}
+          ${r.allergies
+            ? `<p><strong>Allergies:</strong> ${escapeHtml(r.allergies)}</p>`
+            : ""}
+          ${r.additional_notes
+            ? `<p><strong>Additional notes:</strong> ${escapeHtml(r.additional_notes)}</p>`
+            : ""}
+        </div>
+      `;
+    }).join("")
+    : "<p>No dietary information has been submitted yet.</p>";
 }
 
 function showLogin(message = "") {
@@ -380,7 +463,7 @@ $("loginForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   $("message").textContent = "Signing in...";
 
-  const { error } = await supabase.auth.signInWithPassword({
+  const { error } = await supabaseClient.auth.signInWithPassword({
     email: $("email").value.trim(),
     password: $("password").value
   });
@@ -395,20 +478,25 @@ $("loginForm").addEventListener("submit", async (event) => {
 });
 
 $("signOut").addEventListener("click", async () => {
-  await supabase.auth.signOut();
+  await supabaseClient.auth.signOut();
   dashboardData = null;
   showLogin("You have signed out.");
 });
 
 $("search").addEventListener("input", filterResponses);
 
-supabase.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_OUT") showLogin();
+supabaseClient.auth.onAuthStateChange((event) => {
+  if (event === "SIGNED_OUT") {
+    showLogin();
+  }
 });
 
 (async function start() {
-  const { data } = await supabase.auth.getSession();
-  if (data.session) await loadDashboard();
+  const { data } = await supabaseClient.auth.getSession();
+
+  if (data.session) {
+    await loadDashboard();
+  }
 })();
 </script>
 </body>
