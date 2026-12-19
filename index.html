@@ -65,13 +65,13 @@ h1 {
 
 .back-to-website {
   display: inline-block;
-  margin-top: 18px;
-  padding: 14px 30px;
+  margin-top: 12px;
+  padding: 10px 22px;
   background: var(--sage);
   color: var(--cream);
   font-family: 'EB Garamond', Georgia, serif;
-  font-size: 19px;
-  letter-spacing: 1px;
+  font-size: 16px;
+  letter-spacing: 0.8px;
   text-transform: uppercase;
   text-decoration: none;
   border: 1px solid var(--sage);
@@ -84,6 +84,13 @@ h1 {
   background: var(--cream);
   color: var(--sage);
   border-color: var(--sage);
+}
+
+.bottom-back-to-website {
+  display: block;
+  width: fit-content;
+  margin: 18px auto 12px;
+  text-align: center;
 }
 
 h2 {
@@ -293,23 +300,13 @@ button:disabled {
 footer {
   text-align: center;
   margin-top: 40px;
-  padding-bottom: 20px;
   font-size: 15px;
-}
-
-footer .back-to-website {
-  margin-top: 10px;
 }
 
 @media (max-width: 500px) {
   body { padding: 20px 12px; }
   .card { padding: 18px; }
   button { width: 100%; }
-  .back-to-website {
-    display: block;
-    width: 100%;
-    padding: 14px 15px;
-  }
   .radio-row label { flex: 1; }
   .plus-one-card .plus-one-fields { grid-template-columns: 1fr; gap: 0; }
 }
@@ -323,9 +320,8 @@ footer .back-to-website {
   <h1>Samantha & Caleb</h1>
   <div class="date">AUGUST 27, 2027</div>
   <p class="subtitle">We can't wait to celebrate with you!</p>
-
   <a class="back-to-website" href="https://donovanwedding.my.canva.site/s-c/">
-    ← Return to Wedding Website
+    ← Back to Wedding Website
   </a>
 </header>
 
@@ -359,10 +355,7 @@ footer .back-to-website {
 </section>
 
 <footer>
-  <a class="back-to-website" href="https://donovanwedding.my.canva.site/s-c/">
-    ← Return to Wedding Website
-  </a>
-  <p>Samantha & Caleb · August 27, 2027</p>
+  Samantha & Caleb · August 27, 2027
 </footer>
 
 </div>
@@ -803,6 +796,11 @@ function renderEvents() {
       <button type="submit" class="submit-all">
         Submit All RSVPs
       </button>
+
+      <a class="back-to-website bottom-back-to-website"
+         href="https://donovanwedding.my.canva.site/s-c/">
+        ← Return to Wedding Website
+      </a>
 
       <div id="all-rsvp-message" aria-live="polite"></div>
     </form>
