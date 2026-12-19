@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -222,6 +221,37 @@ button:disabled {
 
 .event-card { margin: 25px 0; }
 
+.plus-one-card {
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.18);
+  padding: 18px;
+  margin: 18px 0;
+  border-radius: 3px;
+}
+
+.plus-one-card h3 { margin-bottom: 6px; }
+
+.plus-one-card p { margin: 6px 0 12px; }
+
+.plus-one-card .plus-one-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.plus-one-card input { margin-bottom: 8px; }
+
+.plus-one-card button { margin-top: 4px; }
+
+.guest-type {
+  display: block;
+  font-size: 15px;
+  font-style: italic;
+  color: var(--lavender);
+  margin-top: -8px;
+  margin-bottom: 8px;
+}
+
 .event-description {
   font-size: 16px;
   font-style: italic;
@@ -248,6 +278,7 @@ footer {
   .card { padding: 18px; }
   button { width: 100%; }
   .radio-row label { flex: 1; }
+  .plus-one-card .plus-one-fields { grid-template-columns: 1fr; gap: 0; }
 }
 </style>
 </head>
@@ -282,6 +313,7 @@ footer {
   <div class="card">
     <h2 id="household-title"></h2>
     <p>Please respond for each person in your household for every event listed below. When you are finished, submit all your responses together at the bottom.</p>
+    <div id="plus-one-area"></div>
     <div id="event-list"></div>
     <button type="button" class="secondary" id="change-household">
       Search Again
@@ -307,6 +339,7 @@ const SUPABASE_KEY =
 const SEARCH_URL = SUPABASE_URL + "/functions/v1/guest-search";
 const HOUSEHOLD_URL = SUPABASE_URL + "/functions/v1/get-household-rsvp";
 const SUBMIT_URL = SUPABASE_URL + "/functions/v1/submit-rsvp";
+const ADD_PLUS_ONE_URL = SUPABASE_URL + "/functions/v1/add-plus-one";
 
 
 /* APPLICATION STATE */
@@ -483,9 +516,135 @@ const eventOrder = [
 ];
 
 
+/* ADDITIONAL GUESTS */
+
+function renderPlusOneSection() {
+  const container = document.getElementById("plus-one-area");
+  if (!container) return;
+
+  const eligibleGuests = currentGuests.filter(guest =>
+    !guest.is_additional_guest &&
+    Number(guest.additional_guest_limit || 0) > 0
+  );
+
+  if (!eligibleGuests.length) {
+    container.innerHTML = "";
+    return;
+  }
+
+  let cards = "";
+
+  eligibleGuests.forEach(guest => {
+    const addedGuests = currentGuests.filter(person =>
+      person.is_additional_guest &&
+      person.added_by_guest_id === guest.id
+    );
+
+    const allowance = Number(guest.additional_guest_limit || 0);
+    const remaining = Math.max(0, allowance - addedGuests.length);
+    const guestName = guest.display_name ||
+      (guest.first_name + " " + guest.last_name);
+
+    if (remaining === 0) {
+      const addedNames = addedGuests.map(person =>
+        escapeHTML(person.display_name ||
+          (person.first_name + " " + person.last_name))
+      ).join(", ");
+
+      cards += `
+        <div class="plus-one-card">
+          <h3>Additional Guest</h3>
+          <p>${escapeHTML(guestName)}'s guest: ${addedNames || "Added"}</p>
+        </div>
+      `;
+      return;
+    }
+
+    cards += `
+      <div class="plus-one-card">
+        <h3>Add a Guest</h3>
+        <p>${escapeHTML(guestName)}, your invitation includes ${remaining === 1 ? "one additional guest" : remaining + " additional guests"}.
+        Enter their name below. They will receive their own RSVP choices for each event on your invitation.</p>
+
+        <div class="plus-one-fields">
+          <div>
+            <label for="plus-one-first-${guest.id}">Guest's First Name</label>
+            <input id="plus-one-first-${guest.id}" type="text"
+              maxlength="60" autocomplete="off" placeholder="First name" required>
+          </div>
+          <div>
+            <label for="plus-one-last-${guest.id}">Guest's Last Name</label>
+            <input id="plus-one-last-${guest.id}" type="text"
+              maxlength="60" autocomplete="off" placeholder="Last name" required>
+          </div>
+        </div>
+
+        <button type="button" class="add-plus-one-button"
+          data-guest-id="${guest.id}">Add Guest</button>
+        <div class="plus-one-message" id="plus-one-message-${guest.id}"
+          aria-live="polite"></div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = cards;
+
+  container.querySelectorAll(".add-plus-one-button").forEach(button => {
+    button.addEventListener("click", () =>
+      addPlusOne(button.dataset.guestId, button)
+    );
+  });
+}
+
+async function addPlusOne(guestId, button) {
+  const firstField = document.getElementById("plus-one-first-" + guestId);
+  const lastField = document.getElementById("plus-one-last-" + guestId);
+  const message = document.getElementById("plus-one-message-" + guestId);
+
+  const firstName = firstField.value.trim();
+  const lastName = lastField.value.trim();
+
+  if (!firstName || !lastName) {
+    message.textContent = "Please enter both the first and last name.";
+    message.className = "plus-one-message message error";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Adding your guest...";
+  message.className = "plus-one-message message";
+
+  try {
+    await apiRequest(ADD_PLUS_ONE_URL, {
+      invitationGroupId: currentHousehold.id,
+      guestId,
+      firstName,
+      lastName
+    });
+
+    const refreshed = await apiRequest(HOUSEHOLD_URL, {
+      invitationGroupId: currentHousehold.id
+    });
+
+    currentGuests = refreshed.guests || [];
+    currentEvents = refreshed.events || [];
+    currentResponses = refreshed.responses || [];
+
+    renderEvents();
+
+  } catch (error) {
+    message.textContent = error.message;
+    message.className = "plus-one-message message error";
+    button.disabled = false;
+  }
+}
+
+
 /* DISPLAY ALL EVENTS IN ONE FORM */
 
 function renderEvents() {
+
+  renderPlusOneSection();
 
   const container = document.getElementById("event-list");
   container.innerHTML = "";
@@ -525,6 +684,7 @@ function renderEvents() {
       guestHTML += `
         <div class="guest-card">
           <h3>${escapeHTML(guest.display_name || (guest.first_name + " " + guest.last_name))}</h3>
+          ${guest.is_additional_guest ? '<span class="guest-type">Additional guest</span>' : ''}
 
           <label>Will you be attending?</label>
 
