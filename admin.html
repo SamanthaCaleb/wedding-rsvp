@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Wedding RSVP Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root {
   --green: #61765f;
@@ -106,20 +107,25 @@ th { color: var(--green); font-weight: normal; }
 }
 </style>
 </head>
+
 <body>
 <main>
+
   <section id="loginPanel" class="panel">
     <h1>Wedding Admin</h1>
     <p class="subtitle">Samantha & Caleb · August 27, 2027</p>
+
     <form id="loginForm">
       <input id="email" type="email" placeholder="Email address" required autocomplete="username">
       <input id="password" type="password" placeholder="Password" required autocomplete="current-password">
       <button type="submit">Sign In</button>
     </form>
+
     <p id="message" role="alert"></p>
   </section>
 
   <section id="dashboard">
+
     <div class="topbar">
       <div>
         <h1>Wedding Dashboard</h1>
@@ -137,8 +143,14 @@ th { color: var(--green); font-weight: normal; }
 
     <section class="panel">
       <h2>Guest Responses</h2>
-      <input id="search" class="search" type="search"
-        placeholder="Search by guest or household name...">
+
+      <input
+        id="search"
+        class="search"
+        type="search"
+        placeholder="Search by guest or household name..."
+      >
+
       <div class="table-wrap">
         <table>
           <thead>
@@ -159,15 +171,20 @@ th { color: var(--green); font-weight: normal; }
 
     <section class="panel">
       <h2>Reception Dietary Information</h2>
-      <div id="dietaryList"><p>Loading dietary information...</p></div>
+      <div id="dietaryList">
+        <p>Loading dietary information...</p>
+      </div>
     </section>
+
     <p id="dashboardMessage" class="muted"></p>
+
   </section>
 </main>
 
 <script>
 const SUPABASE_URL = "https://bzsojpfqkwkcjfamqwoy.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ViQ8flTXxhTb90I6AyEeA_mLND5R0D";
+
+const SUPABASE_KEY = "sb_publishable_ViVQ8flTXxhTb90I6AyEeA_mLND5R0D";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -244,6 +261,7 @@ async function loadDashboard() {
 
   if (result.error || !result.data?.success) {
     $("dashboard").style.display = "none";
+
     showLogin(
       result.data?.error ||
       result.error?.message ||
@@ -253,7 +271,9 @@ async function loadDashboard() {
   }
 
   dashboardData = result.data.data;
+
   renderDashboard();
+
   $("dashboardMessage").textContent = "";
 }
 
@@ -267,12 +287,12 @@ function renderEventCards() {
   const {
     events = [],
     event_invitations = [],
-    invitation_groups = [],
     guests = [],
     rsvp_responses = []
   } = dashboardData;
 
   $("eventCards").innerHTML = events.map(event => {
+
     const invitedGroups = event_invitations
       .filter(i => i.event_id === event.id)
       .map(i => i.invitation_group_id);
@@ -295,9 +315,11 @@ function renderEventCards() {
       attendance(r) === "declined"
     ).length;
 
+    const responded = new Set(responses.map(r => r.guest_id)).size;
+
     const notResponded = Math.max(
       0,
-      invitedGuests.length - responses.length
+      invitedGuests.length - responded
     );
 
     return `
@@ -342,6 +364,7 @@ function renderResponses() {
 
     for (const invitation of invitedEvents) {
       const event = eventById[invitation.event_id];
+
       if (!event) continue;
 
       const response = rsvp_responses.find(r =>
@@ -361,6 +384,7 @@ function renderResponses() {
   }
 
   window.allResponseRows = rows;
+
   filterResponses();
 }
 
@@ -385,10 +409,11 @@ function filterResponses() {
         <td>${escapeHtml(row.guest)}</td>
         <td>${escapeHtml(row.event)}</td>
         <td class="status">${escapeHtml(row.response)}</td>
-        <td>${row.submitted
-          ? escapeHtml(new Date(row.submitted).toLocaleString())
-          : "—"}
-        </td>
+        <td>${
+          row.submitted
+            ? escapeHtml(new Date(row.submitted).toLocaleString())
+            : "—"
+        }</td>
       </tr>
     `).join("")
     : '<tr><td colspan="5">No matching responses found.</td></tr>';
@@ -422,34 +447,47 @@ function renderDietary() {
 
   const items = rsvp_responses.filter(r =>
     r.event_id === reception.id &&
-    (r.dietary_restrictions || r.allergies || r.additional_notes)
+    (
+      r.dietary_restrictions ||
+      r.allergies ||
+      r.additional_notes
+    )
   );
 
   $("dietaryList").innerHTML = items.length
     ? items.map(r => {
-      const guest = guestById[r.guest_id];
-      const group = guest
-        ? groupById[guest.invitation_group_id]
-        : null;
+        const guest = guestById[r.guest_id];
 
-      return `
-        <div class="dietary-item">
-          <strong>${escapeHtml(
-            guest ? guestName(guest) : "Unknown guest"
-          )}</strong>
-          <div class="muted">${escapeHtml(group?.party_name || "")}</div>
-          ${r.dietary_restrictions
-            ? `<p><strong>Dietary restrictions:</strong> ${escapeHtml(r.dietary_restrictions)}</p>`
-            : ""}
-          ${r.allergies
-            ? `<p><strong>Allergies:</strong> ${escapeHtml(r.allergies)}</p>`
-            : ""}
-          ${r.additional_notes
-            ? `<p><strong>Additional notes:</strong> ${escapeHtml(r.additional_notes)}</p>`
-            : ""}
-        </div>
-      `;
-    }).join("")
+        const group = guest
+          ? groupById[guest.invitation_group_id]
+          : null;
+
+        return `
+          <div class="dietary-item">
+            <strong>${
+              escapeHtml(
+                guest ? guestName(guest) : "Unknown guest"
+              )
+            }</strong>
+
+            <div class="muted">
+              ${escapeHtml(group?.party_name || "")}
+            </div>
+
+            ${r.dietary_restrictions
+              ? `<p><strong>Dietary restrictions:</strong> ${escapeHtml(r.dietary_restrictions)}</p>`
+              : ""}
+
+            ${r.allergies
+              ? `<p><strong>Allergies:</strong> ${escapeHtml(r.allergies)}</p>`
+              : ""}
+
+            ${r.additional_notes
+              ? `<p><strong>Additional notes:</strong> ${escapeHtml(r.additional_notes)}</p>`
+              : ""}
+          </div>
+        `;
+      }).join("")
     : "<p>No dietary information has been submitted yet.</p>";
 }
 
@@ -461,6 +499,7 @@ function showLogin(message = "") {
 
 $("loginForm").addEventListener("submit", async (event) => {
   event.preventDefault();
+
   $("message").textContent = "Signing in...";
 
   const { error } = await supabaseClient.auth.signInWithPassword({
@@ -474,12 +513,15 @@ $("loginForm").addEventListener("submit", async (event) => {
   }
 
   $("password").value = "";
+
   await loadDashboard();
 });
 
 $("signOut").addEventListener("click", async () => {
   await supabaseClient.auth.signOut();
+
   dashboardData = null;
+
   showLogin("You have signed out.");
 });
 
@@ -499,5 +541,6 @@ supabaseClient.auth.onAuthStateChange((event) => {
   }
 })();
 </script>
+
 </body>
 </html>
