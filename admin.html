@@ -2,154 +2,187 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wedding RSVP Admin</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wedding RSVP Admin</title>
 
-<style>
-:root {
-  --green: #61765f;
-  --lavender: #837f8f;
-  --ink: #142730;
-  --paper: #fdf5e5;
-  --border: #c8d0b8;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  padding: 32px 18px 60px;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: Georgia, serif;
-}
-main { max-width: 1200px; margin: auto; }
-h1, h2, h3 { color: var(--lavender); font-weight: normal; }
-h1 { font-size: 34px; margin-bottom: 6px; }
-.subtitle { color: var(--green); margin-top: 0; }
-.panel {
-  background: rgba(255,255,255,.55);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 22px;
-  margin: 22px 0;
-}
-input, button {
-  font: inherit;
-  padding: 12px 14px;
-  border-radius: 6px;
-}
-input {
-  border: 1px solid var(--border);
-  background: white;
-  color: var(--ink);
-}
-button {
-  border: 1px solid var(--green);
-  background: var(--green);
-  color: var(--paper);
-  cursor: pointer;
-}
-button:hover { opacity: .85; }
-#loginPanel { max-width: 440px; margin: 70px auto; }
-#loginPanel input { display: block; width: 100%; margin: 12px 0; }
-#message { margin-top: 12px; color: #9a4545; }
-.hidden { display: none !important; }
-.topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 14px;
-}
-.event-card {
-  background: rgba(255,255,255,.65);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 18px;
-}
-.event-card h3 { margin: 0 0 12px; font-size: 21px; }
-.stat {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 5px 0;
-  border-bottom: 1px solid #e4e5d9;
-}
-.stat:last-child { border-bottom: 0; }
-.stat strong { font-weight: normal; }
-.search { width: 100%; max-width: 420px; margin: 8px 0 18px; }
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; min-width: 720px; }
-th, td {
-  text-align: left;
-  padding: 11px 10px;
-  border-bottom: 1px solid var(--border);
-  vertical-align: top;
-}
-th { color: var(--green); font-weight: normal; }
-.status { text-transform: capitalize; }
-.muted { color: #777; }
-.dietary-item {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border);
-}
-.dietary-item:last-child { border-bottom: 0; }
-#dashboard { display: none; }
-@media(max-width:600px) {
-  body { padding: 20px 12px 40px; }
-  h1 { font-size: 28px; }
-}
-</style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --sage: #61765f;
+      --lavender: #837f8f;
+      --ink: #142730;
+      --cream: #fdf5e5;
+      --border: #c8d0b8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 28px 16px;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: Georgia, serif;
+    }
+
+    main {
+      max-width: 1150px;
+      margin: auto;
+    }
+
+    h1, h2, h3 {
+      color: var(--lavender);
+      font-weight: normal;
+    }
+
+    h1 { text-align: center; }
+
+    .panel {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      margin: 18px 0;
+    }
+
+    input, button {
+      font: inherit;
+      padding: 11px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    input {
+      width: 100%;
+      margin: 7px 0 12px;
+    }
+
+    button {
+      background: var(--sage);
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover { opacity: .85; }
+
+    .hidden { display: none !important; }
+
+    .message {
+      margin-top: 12px;
+      color: #9b3434;
+      white-space: pre-wrap;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      background: var(--cream);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 28px;
+      color: var(--sage);
+      margin-top: 6px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 700px;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { color: var(--lavender); }
+
+    .status {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: #edf0e8;
+      margin: 2px;
+    }
+
+    .dietary-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .muted { color: #66736b; }
+
+    @media print {
+      button, #loginPanel, #searchInput { display: none !important; }
+      body { background: white; }
+    }
+  </style>
 </head>
 
 <body>
 <main>
+  <h1>Samantha & Caleb</h1>
+  <h2 style="text-align:center">Wedding RSVP Administration</h2>
 
   <section id="loginPanel" class="panel">
-    <h1>Wedding Admin</h1>
-    <p class="subtitle">Samantha & Caleb · August 27, 2027</p>
+    <h2>Administrator Login</h2>
+    <p>Sign in with your approved administrator account.</p>
 
     <form id="loginForm">
-      <input id="email" type="email" placeholder="Email address" required autocomplete="username">
-      <input id="password" type="password" placeholder="Password" required autocomplete="current-password">
+      <label for="email">Email address</label>
+      <input id="email" type="email" autocomplete="username" required>
+
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+
       <button type="submit">Sign In</button>
     </form>
 
-    <p id="message" role="alert"></p>
+    <p id="loginMessage" class="message"></p>
   </section>
 
-  <section id="dashboard">
-
+  <section id="dashboard" class="hidden">
     <div class="topbar">
+      <p id="signedInAs" class="muted"></p>
       <div>
-        <h1>Wedding Dashboard</h1>
-        <p class="subtitle">Samantha & Caleb · August 27, 2027</p>
+        <button id="refreshButton" type="button">Refresh Data</button>
+        <button id="logoutButton" type="button">Sign Out</button>
       </div>
-      <button id="signOut">Sign Out</button>
     </div>
 
     <section class="panel">
       <h2>Event Overview</h2>
-      <div id="eventCards" class="cards">
-        <p>Loading event totals...</p>
-      </div>
+      <div id="eventCards" class="cards"></div>
     </section>
 
     <section class="panel">
       <h2>Guest Responses</h2>
-
-      <input
-        id="search"
-        class="search"
-        type="search"
-        placeholder="Search by guest or household name..."
-      >
+      <p class="muted">Search by guest name or household name.</p>
+      <input id="searchInput" type="search" placeholder="Search guests or households...">
 
       <div class="table-wrap">
         <table>
@@ -162,385 +195,327 @@ th { color: var(--green); font-weight: normal; }
               <th>Submitted</th>
             </tr>
           </thead>
-          <tbody id="responseRows">
-            <tr><td colspan="5">Loading responses...</td></tr>
-          </tbody>
+          <tbody id="responseRows"></tbody>
         </table>
       </div>
     </section>
 
     <section class="panel">
-      <h2>Reception Dietary Information</h2>
-      <div id="dietaryList">
-        <p>Loading dietary information...</p>
-      </div>
+      <h2>Dietary Restrictions & Notes</h2>
+      <div id="dietaryList"></div>
     </section>
 
-    <p id="dashboardMessage" class="muted"></p>
+    <section class="panel">
+      <h2>Households</h2>
+      <div id="householdSummary"></div>
+    </section>
 
+    <p id="dashboardMessage" class="message"></p>
   </section>
 </main>
 
 <script>
-const SUPABASE_URL = "https://bzsojpfqkwkcjfamqwoy.supabase.co";
+  const SUPABASE_URL = "https://bzsojpfqkwkcjfamqwoy.supabase.co";
 
-const SUPABASE_KEY = "sb_publishable_ViVQ8flTXxhTb90I6AyEeA_mLND5R0D";
+  // Temporary diagnostic key: public legacy anon key.
+  const SUPABASE_KEY =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ6c29qcGZxa3drY2pmYW1xd295Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MzA3NTMsImV4cCI6MjExMzEwNjc1M30.6w_GsI4ye7fjjmrX84QVRrod7oOCZ1eeZ1eA8GgqWI";
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-let dashboardData = null;
-
-const $ = (id) => document.getElementById(id);
-
-function firstValue(obj, keys, fallback = "") {
-  for (const key of keys) {
-    if (obj && obj[key] !== undefined && obj[key] !== null) {
-      return obj[key];
-    }
-  }
-  return fallback;
-}
-
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
-
-function guestName(guest) {
-  const display = firstValue(guest, ["display_name"]);
-  if (display) return display;
-
-  return [
-    firstValue(guest, ["first_name"]),
-    firstValue(guest, ["last_name"])
-  ].filter(Boolean).join(" ") || "Unnamed guest";
-}
-
-function eventName(event) {
-  return firstValue(
-    event,
-    ["name", "event_name", "title", "display_name"],
-    "Event"
-  );
-}
-
-function attendance(response) {
-  return String(
-    firstValue(response, ["attendance"], "No response")
-  ).toLowerCase();
-}
-
-async function loadDashboard() {
-  $("loginPanel").classList.add("hidden");
-  $("dashboard").style.display = "block";
-  $("dashboardMessage").textContent = "Loading your RSVP information...";
-
-  const { data: sessionData, error: sessionError } =
-    await supabaseClient.auth.getSession();
-
-  if (sessionError || !sessionData.session) {
-    showLogin("Please sign in to continue.");
-    return;
-  }
-
-  const token = sessionData.session.access_token;
-
-  const result = await supabaseClient.functions.invoke("admin-data", {
-    headers: {
-      Authorization: `Bearer ${token}`
-    }
-  });
-
-  if (result.error || !result.data?.success) {
-    $("dashboard").style.display = "none";
-
-    showLogin(
-      result.data?.error ||
-      result.error?.message ||
-      "Unable to load dashboard."
-    );
-    return;
-  }
-
-  dashboardData = result.data.data;
-
-  renderDashboard();
-
-  $("dashboardMessage").textContent = "";
-}
-
-function renderDashboard() {
-  renderEventCards();
-  renderResponses();
-  renderDietary();
-}
-
-function renderEventCards() {
-  const {
-    events = [],
-    event_invitations = [],
-    guests = [],
-    rsvp_responses = []
-  } = dashboardData;
-
-  $("eventCards").innerHTML = events.map(event => {
-
-    const invitedGroups = event_invitations
-      .filter(i => i.event_id === event.id)
-      .map(i => i.invitation_group_id);
-
-    const invitedGuests = guests.filter(g =>
-      invitedGroups.includes(g.invitation_group_id)
-    );
-
-    const guestIds = new Set(invitedGuests.map(g => g.id));
-
-    const responses = rsvp_responses.filter(r =>
-      r.event_id === event.id && guestIds.has(r.guest_id)
-    );
-
-    const accepted = responses.filter(r =>
-      attendance(r) === "accepted"
-    ).length;
-
-    const declined = responses.filter(r =>
-      attendance(r) === "declined"
-    ).length;
-
-    const responded = new Set(responses.map(r => r.guest_id)).size;
-
-    const notResponded = Math.max(
-      0,
-      invitedGuests.length - responded
-    );
-
-    return `
-      <article class="event-card">
-        <h3>${escapeHtml(eventName(event))}</h3>
-        <div class="stat"><span>Invited</span><strong>${invitedGuests.length}</strong></div>
-        <div class="stat"><span>Accepted</span><strong>${accepted}</strong></div>
-        <div class="stat"><span>Declined</span><strong>${declined}</strong></div>
-        <div class="stat"><span>Not responded</span><strong>${notResponded}</strong></div>
-        <div class="stat"><span>Expected attendance</span><strong>${accepted}</strong></div>
-      </article>
-    `;
-  }).join("") || "<p>No events found.</p>";
-}
-
-function renderResponses() {
-  const {
-    events = [],
-    event_invitations = [],
-    invitation_groups = [],
-    guests = [],
-    rsvp_responses = []
-  } = dashboardData;
-
-  const eventById = Object.fromEntries(
-    events.map(e => [e.id, e])
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
   );
 
-  const groupById = Object.fromEntries(
-    invitation_groups.map(g => [g.id, g])
-  );
+  const $ = (id) => document.getElementById(id);
 
-  const rows = [];
+  let dashboardData = null;
 
-  for (const guest of guests) {
-    const group = groupById[guest.invitation_group_id];
-    const household = group?.party_name || "Unknown household";
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+  }
 
-    const invitedEvents = event_invitations.filter(i =>
-      i.invitation_group_id === guest.invitation_group_id
+  function getEventName(event) {
+    return event.name || event.event_name || event.title || "Unnamed event";
+  }
+
+  function getGuestName(guest) {
+    return guest.display_name ||
+      [guest.first_name, guest.last_name].filter(Boolean).join(" ") ||
+      "Unnamed guest";
+  }
+
+  function getAttendance(response) {
+    return String(response?.attendance || "No response").toLowerCase();
+  }
+
+  function findResponse(guestId, eventId, responses) {
+    return responses.find(response =>
+      response.guest_id === guestId &&
+      response.event_id === eventId
     );
+  }
 
-    for (const invitation of invitedEvents) {
-      const event = eventById[invitation.event_id];
+  function renderDashboard(data) {
+    dashboardData = data;
 
-      if (!event) continue;
+    const events = data.events || [];
+    const guests = data.guests || [];
+    const groups = data.invitation_groups || [];
+    const invitations = data.event_invitations || [];
+    const responses = data.rsvp_responses || [];
 
-      const response = rsvp_responses.find(r =>
-        r.guest_id === guest.id && r.event_id === event.id
+    renderEventCards(events, guests, invitations, responses);
+    renderResponses(data);
+    renderDietary(data);
+    renderHouseholds(data);
+  }
+
+  function renderEventCards(events, guests, invitations, responses) {
+    $("eventCards").innerHTML = events.map(event => {
+      const invitedGroups = invitations
+        .filter(invitation => invitation.event_id === event.id)
+        .map(invitation => invitation.invitation_group_id);
+
+      const invitedGuests = guests.filter(guest =>
+        invitedGroups.includes(guest.invitation_group_id)
       );
 
-      rows.push({
-        household,
-        guest: guestName(guest),
-        event: eventName(event),
-        response: response
-          ? attendance(response)
-          : "Not responded",
-        submitted: response?.submitted_at || ""
-      });
-    }
+      const eventResponses = responses.filter(response =>
+        response.event_id === event.id
+      );
+
+      const accepted = eventResponses.filter(response =>
+        getAttendance(response) === "accepted"
+      ).length;
+
+      const declined = eventResponses.filter(response =>
+        getAttendance(response) === "declined"
+      ).length;
+
+      const notResponded = Math.max(
+        0,
+        invitedGuests.length - eventResponses.length
+      );
+
+      return `
+        <div class="stat">
+          <h3>${escapeHtml(getEventName(event))}</h3>
+          <p>Invited</p>
+          <strong>${invitedGuests.length}</strong>
+          <p>Accepted: ${accepted}</p>
+          <p>Declined: ${declined}</p>
+          <p>Not responded: ${notResponded}</p>
+          <p>Expected attendance: ${accepted}</p>
+        </div>
+      `;
+    }).join("");
   }
 
-  window.allResponseRows = rows;
+  function renderResponses(data) {
+    const guests = data.guests || [];
+    const groups = data.invitation_groups || [];
+    const events = data.events || [];
+    const invitations = data.event_invitations || [];
+    const responses = data.rsvp_responses || [];
 
-  filterResponses();
-}
+    const rows = [];
 
-function filterResponses() {
-  const query = $("search").value.trim().toLowerCase();
+    guests.forEach(guest => {
+      const group = groups.find(item =>
+        item.id === guest.invitation_group_id
+      );
 
-  const rows = (window.allResponseRows || []).filter(row =>
-    [
-      row.household,
-      row.guest,
-      row.event,
-      row.response
-    ].some(value =>
-      String(value).toLowerCase().includes(query)
-    )
-  );
+      const guestInvitations = invitations.filter(invitation =>
+        invitation.invitation_group_id === guest.invitation_group_id
+      );
 
-  $("responseRows").innerHTML = rows.length
-    ? rows.map(row => `
-      <tr>
+      guestInvitations.forEach(invitation => {
+        const event = events.find(item => item.id === invitation.event_id);
+        if (!event) return;
+
+        const response = findResponse(guest.id, event.id, responses);
+
+        rows.push({
+          household: group?.party_name || "Unknown household",
+          guest: getGuestName(guest),
+          event: getEventName(event),
+          attendance: response?.attendance || "Not responded",
+          submitted: response?.submitted_at || ""
+        });
+      });
+    });
+
+    $("responseRows").innerHTML = rows.map(row => `
+      <tr data-search="${escapeHtml(
+        (row.household + " " + row.guest + " " + row.event).toLowerCase()
+      )}">
         <td>${escapeHtml(row.household)}</td>
         <td>${escapeHtml(row.guest)}</td>
         <td>${escapeHtml(row.event)}</td>
-        <td class="status">${escapeHtml(row.response)}</td>
-        <td>${
-          row.submitted
-            ? escapeHtml(new Date(row.submitted).toLocaleString())
-            : "—"
-        }</td>
+        <td><span class="status">${escapeHtml(row.attendance)}</span></td>
+        <td>${row.submitted
+          ? escapeHtml(new Date(row.submitted).toLocaleString())
+          : "—"}</td>
       </tr>
-    `).join("")
-    : '<tr><td colspan="5">No matching responses found.</td></tr>';
-}
-
-function renderDietary() {
-  const {
-    events = [],
-    guests = [],
-    invitation_groups = [],
-    rsvp_responses = []
-  } = dashboardData;
-
-  const reception = events.find(e =>
-    eventName(e).toLowerCase().includes("reception")
-  );
-
-  if (!reception) {
-    $("dietaryList").innerHTML =
-      "<p>No reception event found.</p>";
-    return;
+    `).join("");
   }
 
-  const guestById = Object.fromEntries(
-    guests.map(g => [g.id, g])
-  );
+  function renderDietary(data) {
+    const guests = data.guests || [];
+    const groups = data.invitation_groups || [];
+    const responses = data.rsvp_responses || [];
+    const receptionId = "576d25f0-35f8-44d2-b595-b732f6c7c43c";
 
-  const groupById = Object.fromEntries(
-    invitation_groups.map(g => [g.id, g])
-  );
+    const items = responses.filter(response =>
+      response.event_id === receptionId &&
+      (
+        response.dietary_restrictions ||
+        response.allergies ||
+        response.additional_notes
+      )
+    );
 
-  const items = rsvp_responses.filter(r =>
-    r.event_id === reception.id &&
-    (
-      r.dietary_restrictions ||
-      r.allergies ||
-      r.additional_notes
-    )
-  );
+    $("dietaryList").innerHTML = items.length
+      ? items.map(response => {
+          const guest = guests.find(item => item.id === response.guest_id);
+          const group = groups.find(item =>
+            item.id === guest?.invitation_group_id
+          );
 
-  $("dietaryList").innerHTML = items.length
-    ? items.map(r => {
-        const guest = guestById[r.guest_id];
-
-        const group = guest
-          ? groupById[guest.invitation_group_id]
-          : null;
-
-        return `
-          <div class="dietary-item">
-            <strong>${
-              escapeHtml(
-                guest ? guestName(guest) : "Unknown guest"
-              )
-            }</strong>
-
-            <div class="muted">
-              ${escapeHtml(group?.party_name || "")}
+          return `
+            <div class="dietary-item">
+              <strong>${escapeHtml(getGuestName(guest || {}))}</strong>
+              <p class="muted">${escapeHtml(group?.party_name || "")}</p>
+              ${response.dietary_restrictions
+                ? `<p><strong>Dietary:</strong> ${escapeHtml(response.dietary_restrictions)}</p>`
+                : ""}
+              ${response.allergies
+                ? `<p><strong>Allergies:</strong> ${escapeHtml(response.allergies)}</p>`
+                : ""}
+              ${response.additional_notes
+                ? `<p><strong>Notes:</strong> ${escapeHtml(response.additional_notes)}</p>`
+                : ""}
             </div>
+          `;
+        }).join("")
+      : "<p>No dietary information submitted yet.</p>";
+  }
 
-            ${r.dietary_restrictions
-              ? `<p><strong>Dietary restrictions:</strong> ${escapeHtml(r.dietary_restrictions)}</p>`
-              : ""}
+  function renderHouseholds(data) {
+    const groups = data.invitation_groups || [];
+    const guests = data.guests || [];
+    const submissions = data.group_event_submissions || [];
 
-            ${r.allergies
-              ? `<p><strong>Allergies:</strong> ${escapeHtml(r.allergies)}</p>`
-              : ""}
+    $("householdSummary").innerHTML = `
+      <p><strong>Total households:</strong> ${groups.length}</p>
+      <p><strong>Total guests:</strong> ${guests.length}</p>
+      <p><strong>Household event submissions recorded:</strong> ${submissions.length}</p>
+    `;
+  }
 
-            ${r.additional_notes
-              ? `<p><strong>Additional notes:</strong> ${escapeHtml(r.additional_notes)}</p>`
-              : ""}
-          </div>
-        `;
-      }).join("")
-    : "<p>No dietary information has been submitted yet.</p>";
-}
+  async function loadDashboard() {
+    $("dashboardMessage").textContent = "Loading dashboard...";
 
-function showLogin(message = "") {
-  $("dashboard").style.display = "none";
-  $("loginPanel").classList.remove("hidden");
-  $("message").textContent = message;
-}
+    try {
+      const { data, error } = await supabaseClient.functions.invoke(
+        "admin-data"
+      );
 
-$("loginForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
+      if (error) {
+        let detail = error.message || "Unable to load administrator data.";
+        if (error.context) {
+          try {
+            const body = await error.context.json();
+            if (body.error) detail = body.error;
+          } catch (_) {}
+        }
+        throw new Error(detail);
+      }
 
-  $("message").textContent = "Signing in...";
+      if (!data || !data.success) {
+        throw new Error(data?.error || "The server did not return dashboard data.");
+      }
 
-  const { error } = await supabaseClient.auth.signInWithPassword({
-    email: $("email").value.trim(),
-    password: $("password").value
+      renderDashboard(data.data);
+      $("dashboardMessage").textContent = "";
+      $("loginPanel").classList.add("hidden");
+      $("dashboard").classList.remove("hidden");
+
+    } catch (error) {
+      $("dashboardMessage").textContent = error.message;
+    }
+  }
+
+  $("loginForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    $("loginMessage").textContent = "Signing in...";
+
+    const email = $("email").value.trim();
+    const password = $("password").value;
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      $("loginMessage").textContent = error.message;
+      return;
+    }
+
+    $("signedInAs").textContent = "Signed in as " + data.user.email;
+    $("loginMessage").textContent = "";
+    await loadDashboard();
   });
 
-  if (error) {
-    $("message").textContent = error.message;
-    return;
+  $("refreshButton").addEventListener("click", loadDashboard);
+
+  $("logoutButton").addEventListener("click", async () => {
+    await supabaseClient.auth.signOut();
+    dashboardData = null;
+    $("dashboard").classList.add("hidden");
+    $("loginPanel").classList.remove("hidden");
+    $("password").value = "";
+    $("loginMessage").textContent = "You have signed out.";
+  });
+
+  $("searchInput").addEventListener("input", event => {
+    const query = event.target.value.toLowerCase();
+
+    document.querySelectorAll("#responseRows tr").forEach(row => {
+      row.style.display = row.dataset.search.includes(query) ? "" : "none";
+    });
+  });
+
+  async function checkExistingSession() {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) {
+      $("loginMessage").textContent = error.message;
+      return;
+    }
+
+    if (data.session) {
+      $("signedInAs").textContent =
+        "Signed in as " + data.session.user.email;
+      await loadDashboard();
+    }
   }
 
-  $("password").value = "";
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+      $("dashboard").classList.add("hidden");
+      $("loginPanel").classList.remove("hidden");
+    }
+  });
 
-  await loadDashboard();
-});
-
-$("signOut").addEventListener("click", async () => {
-  await supabaseClient.auth.signOut();
-
-  dashboardData = null;
-
-  showLogin("You have signed out.");
-});
-
-$("search").addEventListener("input", filterResponses);
-
-supabaseClient.auth.onAuthStateChange((event) => {
-  if (event === "SIGNED_OUT") {
-    showLogin();
-  }
-});
-
-(async function start() {
-  const { data } = await supabaseClient.auth.getSession();
-
-  if (data.session) {
-    await loadDashboard();
-  }
-})();
+  checkExistingSession();
 </script>
-
 </body>
 </html>
